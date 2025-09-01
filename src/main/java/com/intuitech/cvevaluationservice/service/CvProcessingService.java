@@ -1,7 +1,10 @@
 package com.intuitech.cvevaluationservice.service;
 
 import com.intuitech.cvevaluationservice.config.UploadProperties;
+import com.intuitech.cvevaluationservice.converter.DeepSeekExtractedFieldsConverter;
 import com.intuitech.cvevaluationservice.model.dto.CvEvaluationResponse;
+import com.intuitech.cvevaluationservice.model.dto.DeepSeekExtractedFieldsResponse;
+import com.intuitech.cvevaluationservice.model.dto.ExtractedFields;
 import java.io.IOException;
 import org.apache.tika.exception.TikaException;
 import org.apache.tika.metadata.Metadata;
@@ -26,13 +29,15 @@ public class CvProcessingService {
 
   private final UploadProperties uploadProperties;
   private final ChatClient chatClient;
+  private final DeepSeekExtractedFieldsConverter converter;
   
   @Value("classpath:prompts/cv_extraction.st")
   private Resource systemPromptResource;
 
-  public CvProcessingService(UploadProperties uploadProperties, ChatClient chatClient) {
+  public CvProcessingService(UploadProperties uploadProperties, ChatClient chatClient, DeepSeekExtractedFieldsConverter converter) {
     this.uploadProperties = uploadProperties;
     this.chatClient = chatClient;
+    this.converter = converter;
   }
 
   /** hello. #TODO proper comments
@@ -45,7 +50,7 @@ public class CvProcessingService {
     try {
       validateFile(file);
       String extractedText = extractText(file);
-      String extractedFields = extractFields(extractedText);
+      ExtractedFields extractedFields = extractFields(extractedText);
       return formatResponse(extractedFields);
     } catch (Exception e) {
       return CvEvaluationResponse.error(e.getMessage(), file.getOriginalFilename());
@@ -71,15 +76,17 @@ public class CvProcessingService {
     return handler.toString();
   }
 
-  private String extractFields(String text) {
-    return this.chatClient.prompt()
+  private ExtractedFields extractFields(String text) {
+    DeepSeekExtractedFieldsResponse response = this.chatClient.prompt()
         .system(systemPromptResource)
         .user(text)
         .call()
-        .content();
+        .entity(converter);
+    
+    return response.extractedFields();
   }
 
-  private CvEvaluationResponse formatResponse(String processedText) {
-    return CvEvaluationResponse.success("Processing completed: " + processedText);
+  private CvEvaluationResponse formatResponse(ExtractedFields extractedFields) {
+    return CvEvaluationResponse.success("Processing completed", extractedFields);
   }
 }

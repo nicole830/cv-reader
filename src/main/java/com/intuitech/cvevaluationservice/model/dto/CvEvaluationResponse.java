@@ -21,6 +21,9 @@ public class CvEvaluationResponse {
   @JsonProperty("uploaded_at")
   private LocalDateTime uploadedAt;
 
+  @JsonProperty("extracted_fields")
+  private ExtractedFields extractedFields;
+
   // Default constructor
   public CvEvaluationResponse() {
     this.uploadedAt = LocalDateTime.now();
@@ -75,6 +78,14 @@ public class CvEvaluationResponse {
     this.uploadedAt = uploadedAt;
   }
 
+  public ExtractedFields getExtractedFields() {
+    return extractedFields;
+  }
+
+  public void setExtractedFields(ExtractedFields extractedFields) {
+    this.extractedFields = extractedFields;
+  }
+
   // Convenience methods
   public boolean isSuccess() {
     return "success".equals(status);
@@ -85,6 +96,14 @@ public class CvEvaluationResponse {
     response.setStatus("success");
     response.setMessage("CV uploaded!");
     response.setFilename(filename);
+    return response;
+  }
+
+  public static CvEvaluationResponse success(String message, ExtractedFields extractedFields) {
+    CvEvaluationResponse response = new CvEvaluationResponse();
+    response.setStatus("success");
+    response.setMessage(message);
+    response.setExtractedFields(extractedFields);
     return response;
   }
 
