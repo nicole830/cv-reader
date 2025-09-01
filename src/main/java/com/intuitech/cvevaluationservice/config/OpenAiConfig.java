@@ -1,5 +1,6 @@
 package com.intuitech.cvevaluationservice.config;
 
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.ai.openai.api.OpenAiApi;
@@ -25,11 +26,11 @@ public class OpenAiConfig {
             .build();
     }
 
+
     @Bean
-    public OpenAiChatModel openAiChatModel(OpenAiApi openAiApi) {
-        return OpenAiChatModel.builder()
-            .openAiApi(openAiApi)
-            .defaultOptions(OpenAiChatOptions.builder().model(model).build())
+    public ChatClient chatClient(OpenAiChatModel chatModel) {
+        return ChatClient.builder(chatModel)
+            .defaultOptions(OpenAiChatOptions.builder().temperature(0.3).build())
             .build();
     }
 }

@@ -9,13 +9,9 @@ import org.apache.tika.parser.AutoDetectParser;
 import org.apache.tika.parser.ParseContext;
 import org.apache.tika.parser.Parser;
 import org.apache.tika.sax.BodyContentHandler;
-import org.springframework.ai.chat.messages.SystemMessage;
-import org.springframework.ai.chat.messages.UserMessage;
-import org.springframework.ai.chat.model.ChatResponse;
-import org.springframework.ai.chat.prompt.Prompt;
-import org.springframework.ai.openai.OpenAiChatModel;
-import org.springframework.ai.openai.OpenAiChatOptions;
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.xml.sax.ContentHandler;
@@ -29,14 +25,14 @@ import org.xml.sax.SAXException;
 public class CvProcessingService {
 
   private final UploadProperties uploadProperties;
-  private final OpenAiChatModel chatModel;
+  private final ChatClient chatClient;
   
-  @Value("${app.cv.extraction.system-prompt}")
-  private String systemPrompt;
+  @Value("classpath:prompts/cv_extraction.st")
+  private Resource systemPromptResource;
 
-  public CvProcessingService(UploadProperties uploadProperties, OpenAiChatModel chatModel) {
+  public CvProcessingService(UploadProperties uploadProperties, ChatClient chatClient) {
     this.uploadProperties = uploadProperties;
-    this.chatModel = chatModel;
+    this.chatClient = chatClient;
   }
 
   /** hello. #TODO proper comments
@@ -76,15 +72,11 @@ public class CvProcessingService {
   }
 
   private String extractFields(String text) {
-
-    SystemMessage systemMessage = new SystemMessage(this.systemPrompt);
-    UserMessage userMessage = new UserMessage(text);
-    
-    Prompt prompt = new Prompt(java.util.List.of(systemMessage, userMessage),
-        OpenAiChatOptions.builder().temperature(0.3).build());
-    
-    ChatResponse response = this.chatModel.call(prompt);
-    return response.getResult().getOutput().getText();
+    return this.chatClient.prompt()
+        .system(systemPromptResource)
+        .user(text)
+        .call()
+        .content();
   }
 
   private CvEvaluationResponse formatResponse(String processedText) {
