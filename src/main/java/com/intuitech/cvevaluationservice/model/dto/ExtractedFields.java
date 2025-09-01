@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import java.util.List;
 
-@JsonPropertyOrder({"workExperience", "skills", "languages", "aspirations"})
+@JsonPropertyOrder({"workExperience", "skills", "languages", "aspirations", "rawResponse"})
 public class ExtractedFields {
     
     @JsonProperty("work_experience")
@@ -20,18 +20,16 @@ public class ExtractedFields {
     @JsonProperty("aspirations")
     private List<String> aspirations;
     
+    @JsonProperty("raw_response")
+    private String rawResponse;
+    
     public static class WorkExperience {
-        @JsonProperty("role")
-        private String role;
+        @JsonProperty("in_one_sentence")
+        private String inOneSentence;
         
-        @JsonProperty("company")
-        private String company;
         
-        @JsonProperty("summary")
-        private String summary;
-        
-        @JsonProperty("original_time_period_quote")
-        private String originalTimePeriodQuote;
+        @JsonProperty("employment_dates_type_format")
+        private String employmentDatesTypeFormat;
         
         @JsonProperty("start_year")
         private String startYear;
@@ -54,17 +52,12 @@ public class ExtractedFields {
         // Constructors, getters and setters
         public WorkExperience() {}
         
-        public String getRole() { return role; }
-        public void setRole(String role) { this.role = role; }
+        public String getInOneSentence() { return inOneSentence; }
+        public void setInOneSentence(String inOneSentence) { this.inOneSentence = inOneSentence; }
         
-        public String getCompany() { return company; }
-        public void setCompany(String company) { this.company = company; }
         
-        public String getSummary() { return summary; }
-        public void setSummary(String summary) { this.summary = summary; }
-        
-        public String getOriginalTimePeriodQuote() { return originalTimePeriodQuote; }
-        public void setOriginalTimePeriodQuote(String originalTimePeriodQuote) { this.originalTimePeriodQuote = originalTimePeriodQuote; }
+        public String getEmploymentDatesTypeFormat() { return employmentDatesTypeFormat; }
+        public void setEmploymentDatesTypeFormat(String employmentDatesTypeFormat) { this.employmentDatesTypeFormat = employmentDatesTypeFormat; }
         
         public String getStartYear() { return startYear; }
         public void setStartYear(String startYear) { this.startYear = startYear; }
@@ -83,6 +76,7 @@ public class ExtractedFields {
         
         public String getEndDay() { return endDay; }
         public void setEndDay(String endDay) { this.endDay = endDay; }
+        
     }
     
     public static class Language {
@@ -108,6 +102,10 @@ public class ExtractedFields {
         this.skills = skills;
         this.languages = languages;
         this.aspirations = aspirations;
+    }
+    
+    public ExtractedFields(String rawResponse) {
+        this.rawResponse = rawResponse;
     }
     
     public List<WorkExperience> getWorkExperience() {
@@ -140,5 +138,13 @@ public class ExtractedFields {
     
     public void setAspirations(List<String> aspirations) {
         this.aspirations = aspirations;
+    }
+    
+    public String getRawResponse() {
+        return rawResponse;
+    }
+    
+    public void setRawResponse(String rawResponse) {
+        this.rawResponse = rawResponse;
     }
 }

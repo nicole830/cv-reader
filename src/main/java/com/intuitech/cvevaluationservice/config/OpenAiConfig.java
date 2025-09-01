@@ -30,7 +30,8 @@ public class OpenAiConfig {
     @Bean
     public ChatClient chatClient(OpenAiChatModel chatModel) {
         return ChatClient.builder(chatModel)
-            .defaultOptions(OpenAiChatOptions.builder().temperature(0.3).build())
+            .defaultOptions(OpenAiChatOptions.builder().temperature(0.5)
+                .seed(42)                  .maxTokens(2048).build())
             .build();
     }
 }

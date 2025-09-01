@@ -7,16 +7,14 @@ Please provide your response in the following format:
 {
   "work_experience": [
     {
-      "role": "Job title as written in CV",
-      "company": "Company name as written in CV",
-      "summary": "One sentence describing the role",
-      "original_time_period_quote": "copy employment date(s) exactly as written in CV (e.g. '2023-2024', 'Jan 2023 - Present', '2022', 'March 2021 to Dec 2022', '2020') - use empty string \"\" if no employment dates found, NEVER use null",
-      "start_year": "YYYY only if explicitly stated, empty string if not found",
-      "start_month": "MM only if explicitly stated, empty string if not found",
-      "start_day": "DD only if explicitly stated, empty string if not found",
-      "end_year": "YYYY only if explicitly stated, empty string if not found",
-      "end_month": "MM only if explicitly stated, empty string if not found",
-      "end_day": "DD only if explicitly stated, empty string if not found"
+      "in_one_sentence": "Create one sentence that includes the employment date and the role/position.",
+      "employment_dates_type_format": "YYYY" or "YYYY-YYYY" or "YYYY-MM-YYYY-MM" or "YYYY-MM-DD-YYYY-MM-DD",
+      "start_year": "YYYY",
+      "start_month": "optional MM start month",
+      "start_day": "optional DD start day",
+      "end_year": "optional YYYY end year",
+      "end_month": "optional end month",
+      "end_day": "optional DD end day"
     }
   ],
   "skills": ["list of skills"],
