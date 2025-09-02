@@ -2,7 +2,7 @@ package com.intuitech.cvevaluationservice.converter;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.intuitech.cvevaluationservice.model.dto.DeepSeekExtractedFieldsResponse;
+import com.intuitech.cvevaluationservice.model.dto.ExtractedFieldsResponse;
 import com.intuitech.cvevaluationservice.model.dto.ExtractedFields;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,42 +18,27 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
 @Component
-public class DeepSeekExtractedFieldsConverter implements StructuredOutputConverter<DeepSeekExtractedFieldsResponse> {
+public class ExtractedFieldsConverter implements StructuredOutputConverter<ExtractedFieldsResponse> {
     
-    private static final Logger logger = LoggerFactory.getLogger(DeepSeekExtractedFieldsConverter.class);
-    private static final String OPENING_THINK_TAG = "<think>";
-    private static final String CLOSING_THINK_TAG = "</think>";
+    private static final Logger logger = LoggerFactory.getLogger(ExtractedFieldsConverter.class);
     
     private final ObjectMapper objectMapper;
     
     @Value("classpath:prompts/format_specification.st")
     private Resource formatSpecificationResource;
     
-    public DeepSeekExtractedFieldsConverter() {
+    public ExtractedFieldsConverter() {
         this.objectMapper = new ObjectMapper();
     }
     
     @Override
-    public DeepSeekExtractedFieldsResponse convert(@NonNull String text) {
+    public ExtractedFieldsResponse convert(@NonNull String text) {
         if (!StringUtils.hasText(text)) {
             throw new IllegalArgumentException("Text cannot be blank");
         }
         
-        int openingThinkTagIndex = text.indexOf(OPENING_THINK_TAG);
-        int closingThinkTagIndex = text.indexOf(CLOSING_THINK_TAG);
-        
-        String chainOfThought = null;
-        String answerText = text;
-        
-        if (openingThinkTagIndex != -1 && closingThinkTagIndex != -1 && closingThinkTagIndex > openingThinkTagIndex) {
-            chainOfThought = text.substring(openingThinkTagIndex + OPENING_THINK_TAG.length(), closingThinkTagIndex).trim();
-            answerText = text.substring(closingThinkTagIndex + CLOSING_THINK_TAG.length()).trim();
-        } else {
-            logger.debug("No <think> tags found in the response. Treating entire text as answer.");
-        }
-        
-        ExtractedFields extractedFields = parseExtractedFields(answerText);
-        return new DeepSeekExtractedFieldsResponse(chainOfThought, extractedFields);
+        ExtractedFields extractedFields = parseExtractedFields(text);
+        return new ExtractedFieldsResponse(null, extractedFields);
     }
     
     private ExtractedFields parseExtractedFields(String answerText) {

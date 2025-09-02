@@ -5,17 +5,17 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import java.util.List;
 
-@JsonPropertyOrder({"workExperience", "skills", "languages", "aspirations", "rawResponse"})
+@JsonPropertyOrder({"yearsOfEmployment", "skills", "languages", "aspirations", "rawResponse"})
 public class ExtractedFields {
     
-    @JsonProperty("work_experience")
-    private List<WorkExperience> workExperience;
+    @JsonProperty("years_of_employment")
+    private List<Integer> yearsOfEmployment;
     
     @JsonProperty("skills")
     private List<String> skills;
     
     @JsonProperty("languages")
-    private List<Language> languages;
+    private List<String> languages;
     
     @JsonProperty("aspirations")
     private List<String> aspirations;
@@ -23,82 +23,12 @@ public class ExtractedFields {
     @JsonProperty("raw_response")
     private String rawResponse;
     
-    public static class WorkExperience {
-        @JsonProperty("in_one_sentence")
-        private String inOneSentence;
-        
-        
-        @JsonProperty("employment_dates_type_format")
-        private String employmentDatesTypeFormat;
-        
-        @JsonProperty("start_year")
-        private String startYear;
-        
-        @JsonProperty("start_month")
-        private String startMonth;
-        
-        @JsonProperty("start_day")
-        private String startDay;
-        
-        @JsonProperty("end_year")
-        private String endYear;
-        
-        @JsonProperty("end_month")
-        private String endMonth;
-        
-        @JsonProperty("end_day")
-        private String endDay;
-        
-        // Constructors, getters and setters
-        public WorkExperience() {}
-        
-        public String getInOneSentence() { return inOneSentence; }
-        public void setInOneSentence(String inOneSentence) { this.inOneSentence = inOneSentence; }
-        
-        
-        public String getEmploymentDatesTypeFormat() { return employmentDatesTypeFormat; }
-        public void setEmploymentDatesTypeFormat(String employmentDatesTypeFormat) { this.employmentDatesTypeFormat = employmentDatesTypeFormat; }
-        
-        public String getStartYear() { return startYear; }
-        public void setStartYear(String startYear) { this.startYear = startYear; }
-        
-        public String getStartMonth() { return startMonth; }
-        public void setStartMonth(String startMonth) { this.startMonth = startMonth; }
-        
-        public String getStartDay() { return startDay; }
-        public void setStartDay(String startDay) { this.startDay = startDay; }
-        
-        public String getEndYear() { return endYear; }
-        public void setEndYear(String endYear) { this.endYear = endYear; }
-        
-        public String getEndMonth() { return endMonth; }
-        public void setEndMonth(String endMonth) { this.endMonth = endMonth; }
-        
-        public String getEndDay() { return endDay; }
-        public void setEndDay(String endDay) { this.endDay = endDay; }
-        
-    }
     
-    public static class Language {
-        @JsonProperty("language")
-        private String language;
-        
-        @JsonProperty("proficiency_level")
-        private String proficiencyLevel;
-        
-        public Language() {}
-        
-        public String getLanguage() { return language; }
-        public void setLanguage(String language) { this.language = language; }
-        
-        public String getProficiencyLevel() { return proficiencyLevel; }
-        public void setProficiencyLevel(String proficiencyLevel) { this.proficiencyLevel = proficiencyLevel; }
-    }
     
     public ExtractedFields() {}
     
-    public ExtractedFields(List<WorkExperience> workExperience, List<String> skills, List<Language> languages, List<String> aspirations) {
-        this.workExperience = workExperience;
+    public ExtractedFields(List<Integer> yearsOfEmployment, List<String> skills, List<String> languages, List<String> aspirations) {
+        this.yearsOfEmployment = yearsOfEmployment;
         this.skills = skills;
         this.languages = languages;
         this.aspirations = aspirations;
@@ -108,12 +38,12 @@ public class ExtractedFields {
         this.rawResponse = rawResponse;
     }
     
-    public List<WorkExperience> getWorkExperience() {
-        return workExperience;
+    public List<Integer> getYearsOfEmployment() {
+        return yearsOfEmployment;
     }
     
-    public void setWorkExperience(List<WorkExperience> workExperience) {
-        this.workExperience = workExperience;
+    public void setYearsOfEmployment(List<Integer> yearsOfEmployment) {
+        this.yearsOfEmployment = yearsOfEmployment;
     }
     
     public List<String> getSkills() {
@@ -124,11 +54,11 @@ public class ExtractedFields {
         this.skills = skills;
     }
     
-    public List<Language> getLanguages() {
+    public List<String> getLanguages() {
         return languages;
     }
     
-    public void setLanguages(List<Language> languages) {
+    public void setLanguages(List<String> languages) {
         this.languages = languages;
     }
     

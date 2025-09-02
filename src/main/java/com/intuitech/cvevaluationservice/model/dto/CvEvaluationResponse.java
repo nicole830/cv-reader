@@ -24,6 +24,9 @@ public class CvEvaluationResponse {
   @JsonProperty("extracted_fields")
   private ExtractedFields extractedFields;
 
+  @JsonProperty("validation_result")
+  private ValidationResult validationResult;
+
   // Default constructor
   public CvEvaluationResponse() {
     this.uploadedAt = LocalDateTime.now();
@@ -86,6 +89,14 @@ public class CvEvaluationResponse {
     this.extractedFields = extractedFields;
   }
 
+  public ValidationResult getValidationResult() {
+    return validationResult;
+  }
+
+  public void setValidationResult(ValidationResult validationResult) {
+    this.validationResult = validationResult;
+  }
+
   // Convenience methods
   public boolean isSuccess() {
     return "success".equals(status);
@@ -104,6 +115,15 @@ public class CvEvaluationResponse {
     response.setStatus("success");
     response.setMessage(message);
     response.setExtractedFields(extractedFields);
+    return response;
+  }
+
+  public static CvEvaluationResponse success(String message, ExtractedFields extractedFields, ValidationResult validationResult) {
+    CvEvaluationResponse response = new CvEvaluationResponse();
+    response.setStatus("success");
+    response.setMessage(message);
+    response.setExtractedFields(extractedFields);
+    response.setValidationResult(validationResult);
     return response;
   }
 

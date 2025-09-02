@@ -1,10 +1,11 @@
 package com.intuitech.cvevaluationservice.service;
 
 import com.intuitech.cvevaluationservice.config.UploadProperties;
-import com.intuitech.cvevaluationservice.converter.DeepSeekExtractedFieldsConverter;
+import com.intuitech.cvevaluationservice.converter.ExtractedFieldsConverter;
 import com.intuitech.cvevaluationservice.model.dto.CvEvaluationResponse;
-import com.intuitech.cvevaluationservice.model.dto.DeepSeekExtractedFieldsResponse;
 import com.intuitech.cvevaluationservice.model.dto.ExtractedFields;
+import com.intuitech.cvevaluationservice.model.dto.ExtractedFieldsResponse;
+import com.intuitech.cvevaluationservice.model.dto.ValidationResult;
 import java.io.IOException;
 import org.apache.tika.exception.TikaException;
 import org.apache.tika.metadata.Metadata;
@@ -15,6 +16,10 @@ import org.apache.tika.sax.BodyContentHandler;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
+import org.evrete.api.Knowledge;
+import org.evrete.KnowledgeService;
+import jakarta.annotation.PostConstruct;
+import java.net.URL;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -33,15 +38,33 @@ public class CvProcessingService {
   
   private final UploadProperties uploadProperties;
   private final ChatClient chatClient;
-  private final DeepSeekExtractedFieldsConverter converter;
+  private final ExtractedFieldsConverter converter;
+  private KnowledgeService knowledgeService;
+  private Knowledge validationKnowledge;
   
   @Value("classpath:prompts/cv_extraction.st")
   private Resource systemPromptResource;
 
-  public CvProcessingService(UploadProperties uploadProperties, ChatClient chatClient, DeepSeekExtractedFieldsConverter converter) {
+  public CvProcessingService(UploadProperties uploadProperties, ChatClient chatClient, ExtractedFieldsConverter converter) {
     this.uploadProperties = uploadProperties;
     this.chatClient = chatClient;
     this.converter = converter;
+  }
+
+  @PostConstruct
+  public void initializeValidationRules() {
+    try {
+      knowledgeService = new KnowledgeService();
+      URL rulesetUrl = getClass().getClassLoader().getResource("rules/ValidationRuleset.java");
+      if (rulesetUrl == null) {
+        throw new RuntimeException("ValidationRuleset.java not found in classpath");
+      }
+      validationKnowledge = knowledgeService.newKnowledge("JAVA-SOURCE", rulesetUrl);
+      logger.info("Validation rules loaded successfully");
+    } catch (Exception e) {
+      logger.error("Failed to initialize validation rules", e);
+      throw new RuntimeException("Failed to initialize validation rules", e);
+    }
   }
 
   /** hello. #TODO proper comments
@@ -57,10 +80,11 @@ public class CvProcessingService {
       String extractedText = extractText(file);
       logger.debug("Extracted text length: {}", extractedText.length());
       ExtractedFields extractedFields = extractFields(extractedText);
-      logger.debug("Work experience entries found: {}", 
-          extractedFields != null && extractedFields.getWorkExperience() != null ? 
-          extractedFields.getWorkExperience().size() : 0);
-      return formatResponse(extractedFields);
+      logger.debug("Years of employment found: {}", 
+          extractedFields != null && extractedFields.getYearsOfEmployment() != null ? 
+          extractedFields.getYearsOfEmployment().size() : 0);
+      ValidationResult validationResult = validateExtractedFields(extractedFields);
+      return formatResponse(extractedFields, validationResult);
 
     } catch (Exception e) {
       logger.error("Error processing CV file: {}", file.getOriginalFilename(), e);
@@ -94,17 +118,17 @@ public class CvProcessingService {
       String systemPrompt = systemPromptResource.getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
       String combinedUserPrompt = systemPrompt + "\n\nCV Text to process:\n" + text;
       
-      DeepSeekExtractedFieldsResponse response = this.chatClient.prompt()
+      ExtractedFieldsResponse response = this.chatClient.prompt()
           .user(combinedUserPrompt)
           .call()
           .entity(converter);
 
       logger.debug("LLM response received, extracting fields");
       ExtractedFields fields = response.extractedFields();
-      if (fields != null && fields.getWorkExperience() != null) {
-        logger.debug("Found {} work experience entries", fields.getWorkExperience().size());
+      if (fields != null && fields.getYearsOfEmployment() != null) {
+        logger.debug("Found {} years of employment", fields.getYearsOfEmployment().size());
       } else {
-        logger.warn("No work experience found in response");
+        logger.warn("No years of employment found in response");
       }
       return fields;
     } catch (IOException e) {
@@ -113,16 +137,27 @@ public class CvProcessingService {
     }
   }
 
-  // Simplified extractFields implementation - commented out to test structured extraction
-  // private String extractFields(String text) {
-  //   return this.chatClient.prompt()
-  //       .system(systemPromptResource)
-  //       .user(text)
-  //       .call()
-  //       .content();
-  // }
 
-  private CvEvaluationResponse formatResponse(ExtractedFields extractedFields) {
-    return CvEvaluationResponse.success("Processing completed - Raw LLM Response", extractedFields);
+  private ValidationResult validateExtractedFields(ExtractedFields fields) {
+    logger.debug("Starting validation of extracted fields");
+    ValidationResult result = new ValidationResult();
+    
+    try {
+      validationKnowledge
+          .newStatelessSession()
+          .insert(fields, result)
+          .fire();
+      
+      logger.debug("Validation completed. Overall valid: {}", result.isOverallValid());
+      return result;
+    } catch (Exception e) {
+      logger.error("Error during validation", e);
+      result.addValidation("system", false, "Validation system error: " + e.getMessage());
+      return result;
+    }
+  }
+
+  private CvEvaluationResponse formatResponse(ExtractedFields extractedFields, ValidationResult validationResult) {
+    return CvEvaluationResponse.success("Processing completed with validation", extractedFields, validationResult);
   }
 }

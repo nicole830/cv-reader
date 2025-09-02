@@ -1,0 +1,32 @@
+2025-09-01 22:51:54.563 [main] INFO  c.i.c.CvEvaluationServiceApplication - Starting CvEvaluationServiceApplication using Java 21.0.6 with PID 85011 (/home/nomad/IdeaProjects/cv-evaluation-service/build/classes/java/main started by nomad in /home/nomad/IdeaProjects/cv-evaluation-service)
+2025-09-01 22:51:54.564 [main] INFO  c.i.c.CvEvaluationServiceApplication - No active profile set, falling back to 1 default profile: "default"
+2025-09-01 22:51:55.431 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port 8080 (http)
+2025-09-01 22:51:55.439 [main] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
+2025-09-01 22:51:55.439 [main] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.44]
+2025-09-01 22:51:55.474 [main] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2025-09-01 22:51:55.474 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 887 ms
+2025-09-01 22:51:55.908 [main] INFO  o.s.v.b.OptionalValidatorFactoryBean - Failed to set up a Bean Validation provider: jakarta.validation.NoProviderFoundException: Unable to create a Configuration, because no Jakarta Bean Validation provider could be found. Add a provider like Hibernate Validator (RI) to your classpath.
+2025-09-01 22:51:56.224 [main] INFO  o.s.b.a.e.web.EndpointLinksResolver - Exposing 1 endpoint beneath base path '/actuator'
+2025-09-01 22:51:56.259 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat started on port 8080 (http) with context path '/'
+2025-09-01 22:51:56.270 [main] INFO  c.i.c.CvEvaluationServiceApplication - Started CvEvaluationServiceApplication in 1.954 seconds (process running for 2.28)
+2025-09-01 22:51:56.697 [RMI TCP Connection(1)-192.168.1.92] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2025-09-01 22:51:56.697 [RMI TCP Connection(1)-192.168.1.92] INFO  o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2025-09-01 22:51:56.699 [RMI TCP Connection(1)-192.168.1.92] INFO  o.s.web.servlet.DispatcherServlet - Completed initialization in 2 ms
+2025-09-01 22:52:02.473 [SpringApplicationShutdownHook] INFO  o.s.b.w.e.tomcat.GracefulShutdown - Commencing graceful shutdown. Waiting for active requests to complete
+2025-09-01 22:52:02.475 [tomcat-shutdown] INFO  o.s.b.w.e.tomcat.GracefulShutdown - Graceful shutdown complete
+2025-09-01 22:52:04.352 [main] INFO  c.i.c.CvEvaluationServiceApplication - Starting CvEvaluationServiceApplication using Java 21.0.6 with PID 85378 (/home/nomad/IdeaProjects/cv-evaluation-service/build/classes/java/main started by nomad in /home/nomad/IdeaProjects/cv-evaluation-service)
+2025-09-01 22:52:04.353 [main] INFO  c.i.c.CvEvaluationServiceApplication - No active profile set, falling back to 1 default profile: "default"
+2025-09-01 22:52:05.314 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port 8080 (http)
+2025-09-01 22:52:05.324 [main] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
+2025-09-01 22:52:05.324 [main] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.44]
+2025-09-01 22:52:05.364 [main] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2025-09-01 22:52:05.364 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 981 ms
+2025-09-01 22:52:05.926 [main] INFO  o.s.v.b.OptionalValidatorFactoryBean - Failed to set up a Bean Validation provider: jakarta.validation.NoProviderFoundException: Unable to create a Configuration, because no Jakarta Bean Validation provider could be found. Add a provider like Hibernate Validator (RI) to your classpath.
+2025-09-01 22:52:06.334 [main] INFO  o.s.b.a.e.web.EndpointLinksResolver - Exposing 1 endpoint beneath base path '/actuator'
+2025-09-01 22:52:06.384 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat started on port 8080 (http) with context path '/'
+2025-09-01 22:52:06.398 [main] INFO  c.i.c.CvEvaluationServiceApplication - Started CvEvaluationServiceApplication in 2.389 seconds (process running for 2.974)
+2025-09-01 22:52:06.787 [RMI TCP Connection(4)-192.168.1.92] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2025-09-01 22:52:06.787 [RMI TCP Connection(4)-192.168.1.92] INFO  o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2025-09-01 22:52:06.789 [RMI TCP Connection(4)-192.168.1.92] INFO  o.s.web.servlet.DispatcherServlet - Completed initialization in 2 ms
+2025-09-01 22:56:26.005 [SpringApplicationShutdownHook] INFO  o.s.b.w.e.tomcat.GracefulShutdown - Commencing graceful shutdown. Waiting for active requests to complete
+2025-09-01 22:56:26.007 [tomcat-shutdown] INFO  o.s.b.w.e.tomcat.GracefulShutdown - Graceful shutdown complete
