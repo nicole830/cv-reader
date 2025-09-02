@@ -4,8 +4,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.intuitech.cvevaluationservice.model.dto.ExtractedFieldsResponse;
 import com.intuitech.cvevaluationservice.model.dto.ExtractedFields;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.ai.converter.StructuredOutputConverter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
@@ -19,8 +17,6 @@ import java.nio.charset.StandardCharsets;
 
 @Component
 public class ExtractedFieldsConverter implements StructuredOutputConverter<ExtractedFieldsResponse> {
-    
-    private static final Logger logger = LoggerFactory.getLogger(ExtractedFieldsConverter.class);
     
     private final ObjectMapper objectMapper;
     
@@ -46,7 +42,6 @@ public class ExtractedFieldsConverter implements StructuredOutputConverter<Extra
             // First try to parse as JSON directly
             return objectMapper.readValue(answerText, ExtractedFields.class);
         } catch (JsonProcessingException e) {
-            logger.debug("Failed to parse as direct JSON, trying to extract JSON from text");
             
             // Try to find JSON within the text
             String jsonText = extractJsonFromText(answerText);
@@ -54,11 +49,10 @@ public class ExtractedFieldsConverter implements StructuredOutputConverter<Extra
                 try {
                     return objectMapper.readValue(jsonText, ExtractedFields.class);
                 } catch (JsonProcessingException innerE) {
-                    logger.error("Failed to parse extracted JSON: {}", jsonText, innerE);
+                    // Failed to parse extracted JSON, continue to error handling
                 }
             }
             
-            logger.error("Failed to parse ExtractedFields from answer text: {}", answerText, e);
             throw new IllegalArgumentException("Unable to parse ExtractedFields from response", e);
         }
     }
@@ -80,7 +74,6 @@ public class ExtractedFieldsConverter implements StructuredOutputConverter<Extra
         try {
             return StreamUtils.copyToString(formatSpecificationResource.getInputStream(), StandardCharsets.UTF_8);
         } catch (IOException e) {
-            logger.error("Failed to load format_specification.st template", e);
             throw new IllegalStateException("Unable to load format template", e);
         }
     }

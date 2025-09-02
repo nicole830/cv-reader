@@ -20,8 +20,6 @@ import org.evrete.api.Knowledge;
 import org.evrete.KnowledgeService;
 import jakarta.annotation.PostConstruct;
 import java.net.URL;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.xml.sax.ContentHandler;
@@ -34,14 +32,13 @@ import org.xml.sax.SAXException;
 @Service
 public class CvProcessingService {
 
-  private static final Logger logger = LoggerFactory.getLogger(CvProcessingService.class);
-  
+
   private final UploadProperties uploadProperties;
   private final ChatClient chatClient;
   private final ExtractedFieldsConverter converter;
   private KnowledgeService knowledgeService;
   private Knowledge validationKnowledge;
-  
+
   @Value("classpath:prompts/cv_extraction.st")
   private Resource systemPromptResource;
 
@@ -60,9 +57,7 @@ public class CvProcessingService {
         throw new RuntimeException("ValidationRuleset.java not found in classpath");
       }
       validationKnowledge = knowledgeService.newKnowledge("JAVA-SOURCE", rulesetUrl);
-      logger.info("Validation rules loaded successfully");
     } catch (Exception e) {
-      logger.error("Failed to initialize validation rules", e);
       throw new RuntimeException("Failed to initialize validation rules", e);
     }
   }
@@ -75,19 +70,13 @@ public class CvProcessingService {
 
   public CvEvaluationResponse processCv(MultipartFile file) {
     try {
-      logger.debug("Processing CV file: {}", file.getOriginalFilename());
       validateFile(file);
       String extractedText = extractText(file);
-      logger.debug("Extracted text length: {}", extractedText.length());
       ExtractedFields extractedFields = extractFields(extractedText);
-      logger.debug("Years of employment found: {}", 
-          extractedFields != null && extractedFields.getYearsOfEmployment() != null ? 
-          extractedFields.getYearsOfEmployment().size() : 0);
       ValidationResult validationResult = validateExtractedFields(extractedFields);
       return formatResponse(extractedFields, validationResult);
 
     } catch (Exception e) {
-      logger.error("Error processing CV file: {}", file.getOriginalFilename(), e);
       return CvEvaluationResponse.error(e.getMessage(), file.getOriginalFilename());
     }
   }
@@ -112,46 +101,35 @@ public class CvProcessingService {
   }
 
   private ExtractedFields extractFields(String text) {
-    logger.debug("Sending text to LLM for field extraction");
-    
+
     try {
       String systemPrompt = systemPromptResource.getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
       String combinedUserPrompt = systemPrompt + "\n\nCV Text to process:\n" + text;
-      
+
       ExtractedFieldsResponse response = this.chatClient.prompt()
           .user(combinedUserPrompt)
           .call()
           .entity(converter);
 
-      logger.debug("LLM response received, extracting fields");
       ExtractedFields fields = response.extractedFields();
-      if (fields != null && fields.getYearsOfEmployment() != null) {
-        logger.debug("Found {} years of employment", fields.getYearsOfEmployment().size());
-      } else {
-        logger.warn("No years of employment found in response");
-      }
       return fields;
     } catch (IOException e) {
-      logger.error("Error reading system prompt", e);
       throw new RuntimeException("Failed to load system prompt", e);
     }
   }
 
 
   private ValidationResult validateExtractedFields(ExtractedFields fields) {
-    logger.debug("Starting validation of extracted fields");
     ValidationResult result = new ValidationResult();
-    
+
     try {
       validationKnowledge
           .newStatelessSession()
           .insert(fields, result)
           .fire();
-      
-      logger.debug("Validation completed. Overall valid: {}", result.isOverallValid());
+
       return result;
     } catch (Exception e) {
-      logger.error("Error during validation", e);
       result.addValidation("system", false, "Validation system error: " + e.getMessage());
       return result;
     }
