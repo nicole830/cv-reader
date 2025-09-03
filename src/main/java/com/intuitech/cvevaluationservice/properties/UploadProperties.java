@@ -1,4 +1,4 @@
-package com.intuitech.cvevaluationservice.config;
+package com.intuitech.cvevaluationservice.properties;
 
 import java.util.List;
 import org.springframework.boot.context.properties.ConfigurationProperties;

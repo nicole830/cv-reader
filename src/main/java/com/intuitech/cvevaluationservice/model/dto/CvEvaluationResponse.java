@@ -1,14 +1,17 @@
 package com.intuitech.cvevaluationservice.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import java.time.LocalDateTime;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
+
 
 /**
- * Simple response DTO for CV evaluation file upload endpoint. Returns basic status confirmation for
- * uploaded files.
+ * Response DTO for CV evaluation API.
+ * 
+ * Contains processing status, extracted field data, validation results,
+ * and error information for CV analysis operations.
  */
 @Data
 @NoArgsConstructor

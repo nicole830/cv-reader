@@ -1,4 +1,4 @@
-package com.intuitech.cvevaluationservice.config;
+package com.intuitech.cvevaluationservice.properties;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;

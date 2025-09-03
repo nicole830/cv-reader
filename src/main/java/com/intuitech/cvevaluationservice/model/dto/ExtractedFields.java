@@ -13,23 +13,23 @@ import java.util.List;
 @AllArgsConstructor
 @JsonPropertyOrder({"yearsOfEmployment", "skills", "languages", "aspirations", "rawResponse"})
 public class ExtractedFields {
-    
-    @JsonProperty("years_of_employment")
-    private List<Integer> yearsOfEmployment;
-    
-    @JsonProperty("skills")
-    private List<String> skills;
-    
-    @JsonProperty("languages")
-    private List<String> languages;
-    
-    @JsonProperty("aspirations")
-    private List<String> aspirations;
-    
-    @JsonProperty("raw_response")
-    private String rawResponse;
-    
-    public ExtractedFields(String rawResponse) {
-        this.rawResponse = rawResponse;
-    }
+
+  @JsonProperty("years_of_employment")
+  private List<Integer> yearsOfEmployment;
+
+  @JsonProperty("skills")
+  private List<String> skills;
+
+  @JsonProperty("languages")
+  private List<String> languages;
+
+  @JsonProperty("aspirations")
+  private List<String> aspirations;
+
+  @JsonProperty("raw_response")
+  private String rawResponse;
+
+  public ExtractedFields(String rawResponse) {
+    this.rawResponse = rawResponse;
+  }
 }
