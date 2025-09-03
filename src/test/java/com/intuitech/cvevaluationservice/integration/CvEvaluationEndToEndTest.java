@@ -29,6 +29,20 @@ class CvEvaluationEndToEndTest {
     @Test
     void testBothCVFiles_EndToEnd() throws Exception {
         testCVFile("CV-2.pdf");
+        
+        // Stop Ollama model between tests to free memory
+        System.out.println("\n=== STOPPING OLLAMA MODEL ===");
+        try {
+            ProcessBuilder pb = new ProcessBuilder("curl", "-X", "POST", "http://localhost:11434/api/generate", 
+                "-H", "Content-Type: application/json", 
+                "-d", "{\"model\":\"deepseek-r1:7b\",\"keep_alive\":0}");
+            Process process = pb.start();
+            process.waitFor();
+            System.out.println("Ollama model stopped");
+        } catch (Exception e) {
+            System.out.println("Could not stop Ollama model: " + e.getMessage());
+        }
+        
         testCVFile("CV-1.pdf");
     }
 
