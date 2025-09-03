@@ -1,12 +1,17 @@
 package com.intuitech.cvevaluationservice.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 import java.time.LocalDateTime;
 
 /**
  * Simple response DTO for CV evaluation file upload endpoint. Returns basic status confirmation for
  * uploaded files.
  */
+@Data
+@NoArgsConstructor
 public class CvEvaluationResponse {
 
   @JsonProperty("status")
@@ -19,7 +24,7 @@ public class CvEvaluationResponse {
   private String filename;
 
   @JsonProperty("uploaded_at")
-  private LocalDateTime uploadedAt;
+  private LocalDateTime uploadedAt = LocalDateTime.now();
 
   @JsonProperty("extracted_fields")
   private ExtractedFields extractedFields;
@@ -27,14 +32,8 @@ public class CvEvaluationResponse {
   @JsonProperty("validation_result")
   private ValidationResult validationResult;
 
-  // Default constructor
-  public CvEvaluationResponse() {
-    this.uploadedAt = LocalDateTime.now();
-  }
-
   // Constructor for successful upload
   public CvEvaluationResponse(String filename) {
-    this();
     this.status = "ok";
     this.message = "File uploaded successfully";
     this.filename = filename;
@@ -42,59 +41,9 @@ public class CvEvaluationResponse {
 
   // Constructor for error cases
   public CvEvaluationResponse(String status, String message, String filename) {
-    this();
     this.status = status;
     this.message = message;
     this.filename = filename;
-  }
-
-  // Getters and Setters
-  public String getStatus() {
-    return status;
-  }
-
-  public void setStatus(String status) {
-    this.status = status;
-  }
-
-  public String getMessage() {
-    return message;
-  }
-
-  public void setMessage(String message) {
-    this.message = message;
-  }
-
-  public String getFilename() {
-    return filename;
-  }
-
-  public void setFilename(String filename) {
-    this.filename = filename;
-  }
-
-  public LocalDateTime getUploadedAt() {
-    return uploadedAt;
-  }
-
-  public void setUploadedAt(LocalDateTime uploadedAt) {
-    this.uploadedAt = uploadedAt;
-  }
-
-  public ExtractedFields getExtractedFields() {
-    return extractedFields;
-  }
-
-  public void setExtractedFields(ExtractedFields extractedFields) {
-    this.extractedFields = extractedFields;
-  }
-
-  public ValidationResult getValidationResult() {
-    return validationResult;
-  }
-
-  public void setValidationResult(ValidationResult validationResult) {
-    this.validationResult = validationResult;
   }
 
   // Convenience methods

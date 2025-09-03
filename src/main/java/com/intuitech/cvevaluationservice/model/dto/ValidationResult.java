@@ -1,21 +1,22 @@
 package com.intuitech.cvevaluationservice.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 import java.util.ArrayList;
 import java.util.List;
 
+@Data
+@NoArgsConstructor
 public class ValidationResult {
     
     @JsonProperty("validations")
-    private List<FieldValidation> validations;
+    private List<FieldValidation> validations = new ArrayList<>();
     
     @JsonProperty("overall_valid")
-    private boolean overallValid;
-    
-    public ValidationResult() {
-        this.validations = new ArrayList<>();
-        this.overallValid = true;
-    }
+    private boolean overallValid = true;
     
     public void addValidation(String fieldName, boolean isValid, String message) {
         FieldValidation validation = new FieldValidation(fieldName, isValid, message);
@@ -25,27 +26,18 @@ public class ValidationResult {
         }
     }
     
-    public List<FieldValidation> getValidations() {
-        return validations;
-    }
-    
     public void setValidations(List<FieldValidation> validations) {
         this.validations = validations;
         updateOverallValid();
-    }
-    
-    public boolean isOverallValid() {
-        return overallValid;
-    }
-    
-    public void setOverallValid(boolean overallValid) {
-        this.overallValid = overallValid;
     }
     
     private void updateOverallValid() {
         this.overallValid = validations.stream().allMatch(FieldValidation::isValid);
     }
     
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
     public static class FieldValidation {
         @JsonProperty("field_name")
         private String fieldName;
@@ -55,37 +47,5 @@ public class ValidationResult {
         
         @JsonProperty("message")
         private String message;
-        
-        public FieldValidation() {}
-        
-        public FieldValidation(String fieldName, boolean isValid, String message) {
-            this.fieldName = fieldName;
-            this.isValid = isValid;
-            this.message = message;
-        }
-        
-        public String getFieldName() {
-            return fieldName;
-        }
-        
-        public void setFieldName(String fieldName) {
-            this.fieldName = fieldName;
-        }
-        
-        public boolean isValid() {
-            return isValid;
-        }
-        
-        public void setValid(boolean valid) {
-            isValid = valid;
-        }
-        
-        public String getMessage() {
-            return message;
-        }
-        
-        public void setMessage(String message) {
-            this.message = message;
-        }
     }
 }
