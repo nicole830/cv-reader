@@ -78,7 +78,7 @@ public class CvProcessingService {
       String extractedText = extractText(file);
       ExtractedFields extractedFields = extractFields(extractedText);
       ValidationResult validationResult = validateExtractedFields(extractedFields);
-      return formatResponse(extractedFields, validationResult);
+      return formatResponse(extractedFields, validationResult, file.getOriginalFilename());
 
     } catch (Exception e) {
       return CvEvaluationResponse.error(e.getMessage(), file.getOriginalFilename());
@@ -139,7 +139,9 @@ public class CvProcessingService {
     }
   }
 
-  private CvEvaluationResponse formatResponse(ExtractedFields extractedFields, ValidationResult validationResult) {
-    return CvEvaluationResponse.success("Processing completed with validation", extractedFields, validationResult);
+  private CvEvaluationResponse formatResponse(ExtractedFields extractedFields, ValidationResult validationResult, String filename) {
+    CvEvaluationResponse response = CvEvaluationResponse.success("Processing completed with validation", extractedFields, validationResult);
+    response.setFilename(filename);
+    return response;
   }
 }
