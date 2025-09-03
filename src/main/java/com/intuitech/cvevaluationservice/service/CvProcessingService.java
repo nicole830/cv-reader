@@ -24,6 +24,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.xml.sax.ContentHandler;
 import org.xml.sax.SAXException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * #TODO Megírni.
@@ -32,6 +34,7 @@ import org.xml.sax.SAXException;
 @Service
 public class CvProcessingService {
 
+  private static final Logger logger = LoggerFactory.getLogger(CvProcessingService.class);
 
   private final UploadProperties uploadProperties;
   private final ChatClient chatClient;
@@ -69,14 +72,25 @@ public class CvProcessingService {
    */
 
   public CvEvaluationResponse processCv(MultipartFile file) {
+    logger.info("Processing CV file: {} (size: {} bytes)", file.getOriginalFilename(), file.getSize());
+    
     try {
       validateFile(file);
+      logger.debug("File validation passed for: {}", file.getOriginalFilename());
+      
       String extractedText = extractText(file);
+      logger.debug("Text extraction completed (length: {} characters)", extractedText.length());
+      
       ExtractedFields extractedFields = extractFields(extractedText);
+      logger.debug("Field extraction completed");
+      
       ValidationResult validationResult = validateExtractedFields(extractedFields);
+      logger.info("CV processing completed successfully for: {}", file.getOriginalFilename());
+      
       return formatResponse(extractedFields, validationResult);
 
     } catch (Exception e) {
+      logger.error("CV processing failed for file: {} - Error: {}", file.getOriginalFilename(), e.getMessage(), e);
       return CvEvaluationResponse.error(e.getMessage(), file.getOriginalFilename());
     }
   }
@@ -101,20 +115,40 @@ public class CvProcessingService {
   }
 
   private ExtractedFields extractFields(String text) {
+    logger.info("Starting AI field extraction for CV text (length: {} characters)", text.length());
 
     try {
       String systemPrompt = systemPromptResource.getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
       String combinedUserPrompt = systemPrompt + "\n\nCV Text to process:\n" + text;
 
+      logger.debug("AI prompt prepared (length: {} characters)", combinedUserPrompt.length());
+      
+      long startTime = System.currentTimeMillis();
       ExtractedFieldsResponse response = this.chatClient.prompt()
           .user(combinedUserPrompt)
           .call()
           .entity(converter);
+      long endTime = System.currentTimeMillis();
 
+      logger.info("AI response received in {} ms", (endTime - startTime));
+      
       ExtractedFields fields = response.extractedFields();
+      
+      logger.info("AI extraction results - Years: {}, Skills count: {}, Languages count: {}, Aspirations count: {}", 
+          fields.getYearsOfEmployment(), 
+          fields.getSkills() != null ? fields.getSkills().size() : 0,
+          fields.getLanguages() != null ? fields.getLanguages().size() : 0,
+          fields.getAspirations() != null ? fields.getAspirations().size() : 0);
+      
+      logger.debug("AI extracted fields details: {}", fields);
+      
       return fields;
     } catch (IOException e) {
+      logger.error("Failed to load system prompt", e);
       throw new RuntimeException("Failed to load system prompt", e);
+    } catch (Exception e) {
+      logger.error("AI field extraction failed", e);
+      throw new RuntimeException("AI field extraction failed: " + e.getMessage(), e);
     }
   }
 
