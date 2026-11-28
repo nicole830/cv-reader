@@ -44,6 +44,10 @@ curl [http://localhost:11434/api/tags](http://localhost:11434/api/tags)
 3. 应用启动后监听8080端口
 
 ## API接口文档
+OpenAPI 描述由 springdoc 在运行时根据控制器生成：
+`http://localhost:8080/api-docs`（Swagger UI 在 `/swagger-ui.html`）。仓库里不再维护手写的
+`openapi.yaml`，避免文档与代码不一致。
+
 ### 上传并评估简历
 **接口地址：** `POST /api/cv/upload`
 **请求头Content‑Type：** `multipart/form‑data`
@@ -116,10 +120,11 @@ curl [http://localhost:11434/api/tags](http://localhost:11434/api/tags)
 ./gradlew test
 ```
 测试覆盖范围：
-- 使用MockMvc完成控制器层测试
-- 使用Mockito完成服务层单元测试
-- 业务规则校验测试
-- 完整业务流程集成测试
+- 控制器测试（Mockito 直接调用）：成功返回 `201`、缺失/空文件守卫
+- 服务层测试（使用真实 Evrete 规则库）：成功链路、超限/类型拒绝、模型失败（`503`）、超时（`504`）
+- 文档解析集成测试：使用 `src/test/resources/test-files` 下的真实 PDF（真实 Tika + 打桩 LLM）
+- 规则引擎测试：词边界关键词匹配、字段缺失分支、年限退化口径
+- 真实端到端测试：连本机 Ollama；`localhost:11434` 不可达时会跳过（而不是失败）
 
 ## 开发相关
 ### 常用构建命令

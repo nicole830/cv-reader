@@ -52,6 +52,10 @@ This service processes uploaded CV documents, extracts key information using Lar
 
 ## API Documentation
 
+The OpenAPI description is generated from the controllers by springdoc at runtime:
+`http://localhost:8080/api-docs` (Swagger UI at `/swagger-ui.html`). There is no hand-maintained
+`openapi.yaml` anymore, so the spec cannot drift from the code.
+
 ### Upload and Evaluate CV
 
 **Endpoint:** `POST /api/cv/upload`
@@ -130,10 +134,12 @@ Run the test suite:
 ```
 
 Test coverage includes:
-- Controller layer tests with MockMvc
-- Service layer unit tests with Mockito
-- Business rule validation tests
-- Integration tests for complete workflow
+- Controller tests (Mockito, direct call): `201` on success, missing/empty file guard
+- Service tests against a real Evrete ruleset: happy path, size/type rejection, model failure (`503`), timeout (`504`)
+- Document-parsing integration tests using the PDFs in `src/test/resources/test-files` (real Tika, stubbed LLM)
+- Rule-engine tests: word-boundary keyword matching, missing-field branches, years fallback
+- A live end-to-end test against the local Ollama instance; it is skipped (not failed) when
+  `localhost:11434` is unreachable
 
 ## Development
 
