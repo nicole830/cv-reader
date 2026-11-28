@@ -1,36 +1,61 @@
 package com.intuitech.cvevaluationservice.rules;
 
-import org.evrete.dsl.annotation.Rule;
-import org.evrete.dsl.annotation.Where;
 import com.intuitech.cvevaluationservice.model.dto.ExtractedFields;
 import com.intuitech.cvevaluationservice.model.dto.ValidationResult;
 import java.util.List;
-import java.util.Set;
-import java.util.HashSet;
+import java.util.Locale;
+import java.util.TreeSet;
+import java.util.regex.Pattern;
+import org.evrete.dsl.annotation.Rule;
+import org.evrete.dsl.annotation.Where;
 
 /**
  * Business rule validation for CV evaluation.
- * 
- * Defines validation criteria for extracted CV fields using Evrete rules engine.
- * Rules validate:
- * - Years of employment must be 0-2 years
- * - Skills must include both Java and AI/LLM technologies  
- * - Languages must include both Hungarian and English
- * - Profile must express interest in GenAI and Java expertise
+ *
+ * <p>Defines validation criteria for extracted CV fields using the Evrete rules engine:
+ * <ul>
+ *   <li>Professional experience must be 0-2 years</li>
+ *   <li>Skills must include both Java and AI/LLM technologies</li>
+ *   <li>Languages must include both Hungarian and English</li>
+ *   <li>Profile must express interest in GenAI and Java</li>
+ * </ul>
+ *
+ * <p>Keyword matching uses word boundaries instead of {@code String#contains}: plain substring
+ * matching reports {@code javascript} as Java and {@code email}/{@code maintain} as AI.
  */
 public class CvValidationRules {
+
+  private static final double MAX_YEARS_OF_EXPERIENCE = 2.0;
+
+  private static final Pattern JAVA_SKILL = keywordPattern(
+      "java", "spring", "hibernate", "maven", "gradle");
+  private static final Pattern AI_SKILL = keywordPattern(
+      "llm", "large language model", "ai", "machine learning", "nlp", "genai", "gpt", "bert",
+      "artificial intelligence");
+  private static final Pattern HUNGARIAN_LANGUAGE = keywordPattern("hungarian", "magyar");
+  private static final Pattern ENGLISH_LANGUAGE = keywordPattern("english");
+  private static final Pattern GENAI_ASPIRATION = keywordPattern(
+      "genai", "gen ai", "generative ai", "artificial intelligence", "ai");
+  private static final Pattern JAVA_ASPIRATION = keywordPattern("java");
 
   @Rule
   @Where("$fields.yearsOfEmployment != null && !$fields.yearsOfEmployment.isEmpty()")
   public void validateYearsOfEmployment(ExtractedFields $fields, ValidationResult $result) {
     List<Integer> years = $fields.getYearsOfEmployment();
-    Set<Integer> uniqueYears = new HashSet<>(years);
-    int totalYears = uniqueYears.size();
-    boolean valid = totalYears >= 0 && totalYears <= 2;
+    Double reportedYears = $fields.getTotalYearsOfEmployment();
+
+    boolean estimatedFromYearList = reportedYears == null || reportedYears < 0;
+    double totalYears = estimatedFromYearList
+        ? estimateCoveredYears(years)
+        : reportedYears;
+
+    boolean valid = totalYears <= MAX_YEARS_OF_EXPERIENCE;
+    String basis = estimatedFromYearList ? " (estimated from the extracted year list)" : "";
 
     $result.addValidation("yearsOfEmployment", valid,
-        valid ? "Experience within required range (0-2 years)" :
-            "Experience exceeds maximum of 2 years");
+        valid
+            ? "Experience within required range (0-2 years): " + formatYears(totalYears) + basis
+            : "Experience exceeds maximum of 2 years: " + formatYears(totalYears) + basis);
   }
 
   @Rule
@@ -42,14 +67,13 @@ public class CvValidationRules {
   @Rule
   @Where("$fields.skills != null && !$fields.skills.isEmpty()")
   public void validateRequiredSkills(ExtractedFields $fields, ValidationResult $result) {
-    List<String> skills = $fields.getSkills();
-    boolean hasJava = hasSkillKeyword(skills, "java", "spring", "hibernate", "maven", "gradle");
-    boolean hasLLMs = hasSkillKeyword(skills, "llm", "large language model", "ai", "machine learning", "nlp", "genai", "gpt", "bert");
+    boolean hasJava = anyMatch($fields.getSkills(), JAVA_SKILL);
+    boolean hasAi = anyMatch($fields.getSkills(), AI_SKILL);
 
-    boolean valid = hasJava && hasLLMs;
+    boolean valid = hasJava && hasAi;
     $result.addValidation("skills", valid,
-        valid ? "Required skills (Java and AI/LLM) found" :
-            "Missing required skills: Java and AI/LLM technologies");
+        valid ? "Required skills (Java and AI/LLM) found"
+            : "Missing required skills: " + describeMissing(hasJava, hasAi, "Java", "AI/LLM"));
   }
 
   @Rule
@@ -61,14 +85,14 @@ public class CvValidationRules {
   @Rule
   @Where("$fields.languages != null && !$fields.languages.isEmpty()")
   public void validateRequiredLanguages(ExtractedFields $fields, ValidationResult $result) {
-    List<String> languages = $fields.getLanguages();
-    boolean hasHungarian = hasLanguage(languages, "hungarian", "magyar");
-    boolean hasEnglish = hasLanguage(languages, "english");
+    boolean hasHungarian = anyMatch($fields.getLanguages(), HUNGARIAN_LANGUAGE);
+    boolean hasEnglish = anyMatch($fields.getLanguages(), ENGLISH_LANGUAGE);
 
     boolean valid = hasHungarian && hasEnglish;
     $result.addValidation("languages", valid,
-        valid ? "Required languages (Hungarian and English) found" :
-            "Missing required languages: Hungarian and English");
+        valid ? "Required languages (Hungarian and English) found"
+            : "Missing required languages: "
+                + describeMissing(hasHungarian, hasEnglish, "Hungarian", "English"));
   }
 
   @Rule
@@ -80,55 +104,82 @@ public class CvValidationRules {
   @Rule
   @Where("$fields.aspirations != null && !$fields.aspirations.isEmpty()")
   public void validateCareerAspirations(ExtractedFields $fields, ValidationResult $result) {
-    List<String> aspirations = $fields.getAspirations();
-    boolean hasGenAIInterest = hasAspiration(aspirations, "genai", "gen ai", "generative ai", "ai");
-    boolean hasJavaInterest = hasAspiration(aspirations, "java");
+    boolean hasGenAiInterest = anyMatch($fields.getAspirations(), GENAI_ASPIRATION);
+    boolean hasJavaInterest = anyMatch($fields.getAspirations(), JAVA_ASPIRATION);
 
-    boolean valid = hasGenAIInterest && hasJavaInterest;
+    boolean valid = hasGenAiInterest && hasJavaInterest;
     $result.addValidation("aspirations", valid,
-        valid ? "Career aspirations align with GenAI and Java expertise" :
-            "Profile should express interest in GenAI and Java technologies");
+        valid ? "Career aspirations align with GenAI and Java expertise"
+            : "Profile should express interest in "
+                + describeMissing(hasGenAiInterest, hasJavaInterest, "GenAI", "Java")
+                + " technologies");
   }
 
   @Rule
   @Where("$fields.aspirations == null || $fields.aspirations.isEmpty()")
   public void validateMissingAspirations(ExtractedFields $fields, ValidationResult $result) {
-    $result.addValidation("aspirations", false, "Career aspirations/profile section not found in CV");
+    $result.addValidation("aspirations", false,
+        "Career aspirations/profile section not found in CV");
   }
 
-  private boolean hasSkillKeyword(List<String> skills, String... keywords) {
-    for (String skill : skills) {
-      String lowerSkill = skill.toLowerCase();
-      for (String keyword : keywords) {
-        if (lowerSkill.contains(keyword.toLowerCase())) {
-          return true;
-        }
+  /**
+   * Builds a case-insensitive pattern that only matches whole words/phrases, so skill names
+   * embedded in longer words are not counted.
+   */
+  private static Pattern keywordPattern(String... keywords) {
+    StringBuilder regex = new StringBuilder("(?<![\\p{L}\\p{N}])(");
+    for (int i = 0; i < keywords.length; i++) {
+      if (i > 0) {
+        regex.append('|');
+      }
+      regex.append(Pattern.quote(keywords[i]));
+    }
+    regex.append(")(?![\\p{L}\\p{N}])");
+    return Pattern.compile(regex.toString(), Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+  }
+
+  private static boolean anyMatch(List<String> values, Pattern pattern) {
+    if (values == null) {
+      return false;
+    }
+    for (String value : values) {
+      if (value != null && pattern.matcher(value.toLowerCase(Locale.ROOT)).find()) {
+        return true;
       }
     }
     return false;
   }
 
-  private boolean hasLanguage(List<String> languages, String... languageNames) {
-    for (String language : languages) {
-      String lowerLang = language.toLowerCase();
-      for (String langName : languageNames) {
-        if (lowerLang.contains(langName.toLowerCase())) {
-          return true;
-        }
+  /**
+   * Fallback used when the LLM does not report a total: counts the calendar years covered by
+   * the extracted year list ({@code max - min + 1}). Never negative, and an empty list counts
+   * as zero. This is an approximation - the primary path is the value reported by the model.
+   */
+  private static double estimateCoveredYears(List<Integer> years) {
+    TreeSet<Integer> distinctYears = new TreeSet<>();
+    for (Integer year : years) {
+      if (year != null && year > 0) {
+        distinctYears.add(year);
       }
     }
-    return false;
+    if (distinctYears.isEmpty()) {
+      return 0;
+    }
+    return distinctYears.last() - distinctYears.first() + 1;
   }
 
-  private boolean hasAspiration(List<String> aspirations, String... keywords) {
-    for (String aspiration : aspirations) {
-      String lowerAspiration = aspiration.toLowerCase();
-      for (String keyword : keywords) {
-        if (lowerAspiration.contains(keyword.toLowerCase())) {
-          return true;
-        }
-      }
+  private static String describeMissing(boolean firstPresent, boolean secondPresent,
+      String firstLabel, String secondLabel) {
+    if (!firstPresent && !secondPresent) {
+      return firstLabel + " and " + secondLabel;
     }
-    return false;
+    return firstPresent ? secondLabel : firstLabel;
+  }
+
+  private static String formatYears(double years) {
+    if (years == Math.floor(years)) {
+      return String.valueOf((long) years);
+    }
+    return String.format(Locale.ROOT, "%.1f", years);
   }
 }

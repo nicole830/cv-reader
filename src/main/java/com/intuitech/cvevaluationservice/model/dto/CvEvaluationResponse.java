@@ -5,17 +5,15 @@ import java.time.LocalDateTime;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-
-
 /**
- * Response DTO for CV evaluation API.
- * 
- * Contains processing status, extracted field data, validation results,
- * and error information for CV analysis operations.
+ * Response DTO for the CV evaluation API.
  */
 @Data
 @NoArgsConstructor
 public class CvEvaluationResponse {
+
+  public static final String STATUS_SUCCESS = "success";
+  public static final String STATUS_ERROR = "error";
 
   @JsonProperty("status")
   private String status;
@@ -35,44 +33,14 @@ public class CvEvaluationResponse {
   @JsonProperty("validation_result")
   private ValidationResult validationResult;
 
-  // Constructor for successful upload
-  public CvEvaluationResponse(String filename) {
-    this.status = "ok";
-    this.message = "File uploaded successfully";
-    this.filename = filename;
-  }
-
-  // Constructor for error cases
-  public CvEvaluationResponse(String status, String message, String filename) {
-    this.status = status;
-    this.message = message;
-    this.filename = filename;
-  }
-
-  // Convenience methods
   public boolean isSuccess() {
-    return "success".equals(status);
+    return STATUS_SUCCESS.equals(status);
   }
 
-  public static CvEvaluationResponse success(String filename) {
+  public static CvEvaluationResponse success(String message, ExtractedFields extractedFields,
+      ValidationResult validationResult) {
     CvEvaluationResponse response = new CvEvaluationResponse();
-    response.setStatus("success");
-    response.setMessage("CV uploaded!");
-    response.setFilename(filename);
-    return response;
-  }
-
-  public static CvEvaluationResponse success(String message, ExtractedFields extractedFields) {
-    CvEvaluationResponse response = new CvEvaluationResponse();
-    response.setStatus("success");
-    response.setMessage(message);
-    response.setExtractedFields(extractedFields);
-    return response;
-  }
-
-  public static CvEvaluationResponse success(String message, ExtractedFields extractedFields, ValidationResult validationResult) {
-    CvEvaluationResponse response = new CvEvaluationResponse();
-    response.setStatus("success");
+    response.setStatus(STATUS_SUCCESS);
     response.setMessage(message);
     response.setExtractedFields(extractedFields);
     response.setValidationResult(validationResult);
@@ -81,7 +49,7 @@ public class CvEvaluationResponse {
 
   public static CvEvaluationResponse error(String errorMessage, String filename) {
     CvEvaluationResponse response = new CvEvaluationResponse();
-    response.setStatus("error");
+    response.setStatus(STATUS_ERROR);
     response.setMessage(errorMessage);
     response.setFilename(filename);
     return response;

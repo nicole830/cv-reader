@@ -26,14 +26,15 @@ This service processes uploaded CV documents, extracts key information using Lar
 
 - Java 21 or higher
 - Ollama running locally on port 11434
-- DeepSeek R1 model installed in Ollama
+- Any chat model available in Ollama. `spring.ai.openai.chat.options.model` in
+  `application.properties` selects it (the local default is `qwen2.5:1.5b`).
 
 ### Ollama Setup
 
 1. Install Ollama from https://ollama.ai
-2. Pull the required model:
+2. Pull the model you configured:
    ```bash
-   ollama pull deepseek-r1:7b
+   ollama pull qwen2.5:1.5b
    ```
 3. Verify Ollama is running:
    ```bash
@@ -69,38 +70,31 @@ This service processes uploaded CV documents, extracts key information using Lar
 **Response Format:**
 ```json
 {
+  "success": true,
   "status": "success",
   "message": "Processing completed with validation",
   "filename": "example-cv.pdf",
   "uploaded_at": "2024-01-01T10:00:00",
   "extracted_fields": {
-    "yearsOfEmployment": [2023, 2024],
+    "years_of_employment": [2023, 2024],
+    "total_years_of_employment": 2.0,
     "skills": ["Java", "Spring", "AI", "Machine Learning"],
     "languages": ["English", "Hungarian"],
     "aspirations": ["GenAI expert", "Java development"]
   },
   "validation_result": {
-    "validations": {
-      "yearsOfEmployment": {
-        "valid": true,
-        "message": "Experience within required range (0-2 years)"
-      },
-      "skills": {
-        "valid": true,
-        "message": "Required skills (Java and AI/LLM) found"
-      },
-      "languages": {
-        "valid": true,
-        "message": "Required languages (Hungarian and English) found"
-      },
-      "aspirations": {
-        "valid": true,
-        "message": "Career aspirations align with GenAI and Java expertise"
-      }
-    }
+    "validations": [
+      {"field_name": "yearsOfEmployment", "is_valid": true, "message": "Experience within required range (0-2 years): 2"},
+      {"field_name": "skills", "is_valid": true, "message": "Required skills (Java and AI/LLM) found"},
+      {"field_name": "languages", "is_valid": true, "message": "Required languages (Hungarian and English) found"},
+      {"field_name": "aspirations", "is_valid": true, "message": "Career aspirations align with GenAI and Java expertise"}
+    ],
+    "overall_valid": true
   }
 }
 ```
+
+The endpoint returns **201 Created** on success. Field keys are `snake_case` (see `@JsonProperty` on the DTOs), while `field_name` values keep the Java property names used by the rules.
 
 ## Business Rules
 
@@ -108,12 +102,15 @@ The application validates extracted CV data against these criteria:
 
 ### Years of Employment
 - **Rule**: Must be between 0 and 2 years
-- **Validation**: Counts unique years of employment experience
+- **Validation**: Uses `total_years_of_employment` reported by the model (overlaps merged, gaps
+  ignored). When the model omits it, the calendar years covered by `years_of_employment`
+  (`max - min + 1`) are used as a fallback and the message says so.
 
 ### Skills
 - **Rule**: Must include both Java and AI/LLM technologies
 - **Java Keywords**: java, spring, hibernate, maven, gradle
-- **AI Keywords**: llm, large language model, ai, machine learning, nlp, genai, gpt, bert
+- **AI Keywords**: llm, large language model, ai, machine learning, nlp, genai, gpt, bert, artificial intelligence
+- **Matching**: whole-word only, so `javascript` is not Java and `email` is not AI
 
 ### Languages
 - **Rule**: Must include both Hungarian and English
@@ -157,11 +154,15 @@ Key configuration options in `src/main/resources/application.properties`:
 # AI Configuration
 spring.ai.openai.base-url=http://localhost:11434
 spring.ai.openai.api-key=ollama
-spring.ai.openai.chat.options.model=deepseek-r1:7b
+spring.ai.openai.chat.options.model=qwen2.5:1.5b
+spring.ai.openai.connect-timeout-seconds=5
+spring.ai.openai.read-timeout-seconds=120
+spring.ai.openai.max-attempts=2
 
 # File Upload Limits
 spring.servlet.multipart.max-file-size=5MB
 spring.servlet.multipart.max-request-size=5MB
+app.upload.max-file-size=5242880
 
 # Supported File Types
 app.upload.allowed-types=application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain
@@ -194,18 +195,24 @@ For successful validation, a CV should contain:
 
 ## Error Handling
 
-The application provides structured error responses for:
-- Invalid file types
-- File processing errors
-- AI service failures
-- Validation rule violations
+Failures are returned as domain exceptions mapped by the global exception handler, never as a
+`201` body:
+
+| Status | Cause |
+|---|---|
+| 400 | missing/empty `file` part, empty file, file over the configured limit, malformed multipart |
+| 415 | detected content type is not in the allowed list |
+| 422 | the document cannot be parsed, or contains no readable text |
+| 503 | the AI service is unavailable or returned no usable structured output |
+| 504 | the AI service timed out |
+| 500 | anything unexpected (details are logged only, never returned) |
 
 Example error response:
 ```json
 {
   "status": "error",
-  "message": "Invalid file type. PDF, DOC, DOCX, and TXT files are supported",
-  "filename": "invalid-file.exe",
+  "message": "Invalid file type (application/x-msdownload). PDF, DOC, DOCX, and TXT files are supported",
+  "filename": null,
   "uploaded_at": "2024-01-01T10:00:00"
 }
 ```
